@@ -1,0 +1,10 @@
+FROM registry.access.redhat.com/hi/python:latest
+
+LABEL MAINTAINER=thomas.fuerer@fh-hagenberg.at
+
+ADD server.py .
+
+EXPOSE 8000
+
+CMD ["server.py"]
+ENTRYPOINT ["python3"]

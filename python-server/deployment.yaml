@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-python
+spec:
+  selector:
+    matchLabels:
+      app: hello-python
+  template:
+    metadata:
+      labels:
+        app: hello-python
+    spec:
+      containers:
+      - name: hello-python
+        image: quay.io/fhhagenberg/training/python-server
+        resources:
+          limits:
+            memory: "50Mi"
+            cpu: "50m"
+          requests:
+            memory: "25Mi"
+            cpu: "25m"
+        ports:
+        - containerPort: 8000
