@@ -1,0 +1,59 @@
+# The same Deployment as deployment.yaml, plus a graceful shutdown: before the
+# container gets SIGTERM, it waits 5 seconds. In this time Kubernetes removes the
+# pod from the Service, so no new requests reach a pod that is about to exit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: picalc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: picalc
+  template:
+    metadata:
+      labels:
+        app: picalc
+    spec:
+      containers:
+      - name: picalc
+        image: quay.io/fhhagenberg/training/health-probe
+        env:
+        - name: STARTUP_DELAY         # a short warm-up: new pods help sooner
+          value: "5"
+        - name: MAX_BUSY              # a pod under load should queue requests,
+          value: "100"                # not leave the Service (see step 7)
+        resources:
+          requests:
+            cpu: "200m"               # the HPA measures CPU usage against this value
+            memory: "64Mi"
+          limits:
+            cpu: "250m"               # small on purpose: one pod is overloaded quickly
+            memory: "128Mi"
+        ports:
+        - name: http
+          containerPort: 8080
+        startupProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: http
+          periodSeconds: 2
+          timeoutSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 5           # an overloaded pod answers slowly: do not restart it for that
+          failureThreshold: 3
+        lifecycle:
+          preStop:
+            sleep:
+              seconds: 5              # wait until the Service has stopped sending requests

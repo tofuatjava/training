@@ -1,0 +1,25 @@
+# Keeps the average CPU usage of the picalc pods at about 60 % of their
+# CPU request (60 % of 200m = 120m per pod), with 1 to 5 pods.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: picalc
+spec:
+  scaleTargetRef:                     # what to scale
+    apiVersion: apps/v1
+    kind: Deployment
+    name: picalc
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization             # percent of the pods' CPU *request*
+        averageUtilization: 60
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0   # scale up at once (the default)
+    scaleDown:
+      stabilizationWindowSeconds: 60  # default 300: wait 5 minutes before scaling down

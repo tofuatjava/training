@@ -1,9 +1,9 @@
 # Container Training
 
-This folder holds eight small projects that introduce you to containers and Kubernetes step by step.
+This folder holds nine small projects that introduce you to containers and Kubernetes step by step.
 Step 0 shows how Kubernetes works inside; steps 1 to 5 build on each other, so work through them
-in order. Step 6 shows how Kubernetes shares CPU and memory between the pods, and step 7 how it
-finds out whether a container really works:
+in order. Step 6 shows how Kubernetes shares CPU and memory between the pods, step 7 how it
+finds out whether a container really works, and step 8 how an application grows with its load:
 
 | # | Project | What you learn |
 |---|---------|----------------|
@@ -15,6 +15,7 @@ finds out whether a container really works:
 | 5 | [python-server-storage](python-server-storage/README.md) | Keeping data beyond a container's life with volumes and PersistentVolumeClaims |
 | 6 | [resource-sizing](resource-sizing/README.md) | Requests, limits and ResourceQuotas: full budgets, full nodes, right-sizing and the noisy neighbour, in a simulated cluster and on Minikube |
 | 7 | [health-probe](health-probe/README.md) | Startup, liveness and readiness probes: slow starts, hanging processes and overloaded pods |
+| 8 | [scaling](scaling/README.md) | Vertical and horizontal scaling, the HorizontalPodAutoscaler, load tests with k6, and what a scalable application needs |
 
 Steps 0 and 6 run in the browser; you start them in a container with Podman, or with
 [Node.js](https://nodejs.org/) 20 or newer. All other examples use [Podman](https://podman.io/), a daemonless container engine that works with the
@@ -110,6 +111,15 @@ requests to pods that are still starting and keeps hanging pods forever. A readi
 busy pods out of the Service, a liveness probe restarts hanging ones, and a startup probe gives a
 slow start the time it needs. Podman's own health checks are shown for comparison.
 
+### 8. scaling
+
+The pi calculator from step 7 under load from [k6](https://grafana.com/docs/k6/latest/). One pod
+is overloaded and fails. A bigger pod helps, until the Python interpreter cannot use more than one
+CPU, and changing the Deployment replaces the pod, with an outage if it may only run once. More
+pods help without any restart. A HorizontalPodAutoscaler adds and removes them during a rush, and
+not a single request fails. Finally, the upload server from step 5 shows why the application must
+keep no state in the pod, and why sticky sessions only hide the problem.
+
 ## Cleaning up
 
 ```bash
@@ -122,7 +132,7 @@ podman system prune          # remove all stopped containers and unused images
 
 ## Appendix: Minikube on Podman in WSL
 
-Steps 3 to 7 have Kubernetes parts. If you don't have a cluster, you can run
+Steps 3 to 8 have Kubernetes parts. If you don't have a cluster, you can run
 [Minikube](https://minikube.sigs.k8s.io/) inside WSL with rootless Podman as its driver. Minikube then
 runs the whole single-node cluster in one Podman container. You need no Docker and no VM.
 

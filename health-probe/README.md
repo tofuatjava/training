@@ -593,4 +593,4 @@ kubectl delete namespace demo
 6. Switch the readiness of **both** pods off. What does `curl http://picalc:8080/` return now? What
    would a user see through the Ingress?
 
-Previous: [6. resource-sizing](../resource-sizing/README.md)
+Previous: [6. resource-sizing](../resource-sizing/README.md) · Next: [8. scaling](../scaling/README.md)
