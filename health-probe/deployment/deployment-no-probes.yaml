@@ -1,0 +1,34 @@
+# Stage 1: no probes. Kubernetes only knows whether the process is running.
+# - During the warm-up the pod is already "Ready" and gets traffic it cannot answer.
+# - A hanging process stays "Running" and "Ready" forever.
+# - Only a process that exits (crash) is restarted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: picalc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: picalc
+  template:
+    metadata:
+      labels:
+        app: picalc
+    spec:
+      containers:
+      - name: picalc
+        image: quay.io/fhhagenberg/training/health-probe
+        env:
+        - name: STARTUP_DELAY         # seconds of warm-up before the server listens
+          value: "20"
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+        ports:
+        - name: http
+          containerPort: 8080

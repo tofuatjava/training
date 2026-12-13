@@ -1,0 +1,56 @@
+# Stage 3: a startup probe protects the warm-up, however long it takes.
+# Until the startup probe succeeds once, the kubelet runs neither the liveness
+# nor the readiness probe. After that, the startup probe is never run again.
+# The liveness probe needs no initialDelaySeconds any more.
+# Compare with: diff deployment-liveness-readiness.yaml deployment-all-probes.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: picalc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: picalc
+  template:
+    metadata:
+      labels:
+        app: picalc
+    spec:
+      containers:
+      - name: picalc
+        image: quay.io/fhhagenberg/training/health-probe
+        env:
+        - name: STARTUP_DELAY         # seconds of warm-up before the server listens
+          value: "20"
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+        ports:
+        - name: http
+          containerPort: 8080
+        startupProbe:                 # has the application finished starting?
+          httpGet:
+            path: /health/live        # usually the same check as the liveness probe
+            port: http
+          periodSeconds: 5
+          failureThreshold: 24        # up to 24 x 5 s = 2 minutes to start
+        readinessProbe:               # may this pod get requests right now?
+          httpGet:
+            path: /health/ready
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 2
+          successThreshold: 1
+        livenessProbe:                # is the process still working?
+          httpGet:
+            path: /health/live
+            port: http
+          periodSeconds: 5            # no initialDelaySeconds: the startup probe waits
+          timeoutSeconds: 2
+          failureThreshold: 3

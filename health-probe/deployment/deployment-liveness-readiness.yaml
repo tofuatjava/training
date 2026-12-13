@@ -1,0 +1,53 @@
+# Stage 2: a readiness probe and a liveness probe.
+# - Readiness: the pod gets traffic only while /health/ready answers 200.
+# - Liveness: the kubelet restarts the container when /health/live fails.
+# The liveness probe waits initialDelaySeconds before its first check, so that
+# it does not kill the container during the warm-up. That only works as long
+# as the warm-up is shorter than this delay.
+# Compare with: diff deployment-no-probes.yaml deployment-liveness-readiness.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: picalc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: picalc
+  template:
+    metadata:
+      labels:
+        app: picalc
+    spec:
+      containers:
+      - name: picalc
+        image: quay.io/fhhagenberg/training/health-probe
+        env:
+        - name: STARTUP_DELAY         # seconds of warm-up before the server listens
+          value: "20"
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:               # may this pod get requests right now?
+          httpGet:
+            path: /health/ready
+            port: http
+          periodSeconds: 5            # check every 5 s
+          timeoutSeconds: 2           # no answer within 2 s counts as a failure
+          failureThreshold: 2         # 2 failures in a row: remove from the Service
+          successThreshold: 1         # 1 success: add to the Service again
+        livenessProbe:                # is the process still working?
+          httpGet:
+            path: /health/live
+            port: http
+          initialDelaySeconds: 30     # do not check during the warm-up (20 s)
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3         # 3 failures in a row: restart the container

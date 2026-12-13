@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: picalc
+spec:
+  #ingressClassName: traefik
+  ingressClassName: nginx
+  rules:
+  - host: picalc.root.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: picalc
+            port:
+              name: http
+        path: /
+        pathType: ImplementationSpecific

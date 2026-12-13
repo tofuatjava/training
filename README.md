@@ -1,8 +1,9 @@
 # Container Training
 
-This folder holds six small projects that introduce you to containers and Kubernetes step by step.
+This folder holds eight small projects that introduce you to containers and Kubernetes step by step.
 Step 0 shows how Kubernetes works inside; steps 1 to 5 build on each other, so work through them
-in order:
+in order. Step 6 shows how Kubernetes shares CPU and memory between the pods, and step 7 how it
+finds out whether a container really works:
 
 | # | Project | What you learn |
 |---|---------|----------------|
@@ -12,15 +13,17 @@ in order:
 | 3 | [python-server](python-server/README.md) | Packaging your own application, and a first look at running it on Kubernetes |
 | 4 | [python-server-env](python-server-env/README.md) | Configuring a container from outside with environment variables and ConfigMaps |
 | 5 | [python-server-storage](python-server-storage/README.md) | Keeping data beyond a container's life with volumes and PersistentVolumeClaims |
+| 6 | [resource-sizing](resource-sizing/README.md) | Requests, limits and ResourceQuotas: full budgets, full nodes, right-sizing and the noisy neighbour, in a simulated cluster and on Minikube |
+| 7 | [health-probe](health-probe/README.md) | Startup, liveness and readiness probes: slow starts, hanging processes and overloaded pods |
 
-Step 0 runs in the browser; you start it in a container with Podman, or with
+Steps 0 and 6 run in the browser; you start them in a container with Podman, or with
 [Node.js](https://nodejs.org/) 20 or newer. All other examples use [Podman](https://podman.io/), a daemonless container engine that works with the
 same image format as Docker. Podman reads both `Dockerfile` and `Containerfile`; they are the same
 format under two names.
 
 ## Prerequisites
 
-- For step 0 without a container: Node.js 20 or newer
+- For steps 0 and 6 without a container: Node.js 20 or newer
 - Podman installed ([installation guide](https://podman.io/docs/installation))
 - Network access to `registry.access.redhat.com`, where the base images come from
 
@@ -91,6 +94,22 @@ A web page for uploading files, which the server stores in `/data`. Without a vo
 are lost whenever the container is replaced. With a Podman volume, or on Kubernetes with a
 PersistentVolumeClaim mounted at `/data`, they survive restarts, deleted pods and updates.
 
+### 6. resource-sizing
+
+A small cluster with 3 workers of 2 CPU each, again in the browser. A shop fills a namespace
+until its ResourceQuota rejects new pods; a larger quota lets the scheduler run out of room
+instead. Right-sizing an oversized Deployment makes room for a new service. Then a report job
+without limits takes the CPU and memory of its node and slows down or evicts its neighbours,
+until CPU and memory limits contain it. The `k8s/` folder repeats the experiments on Minikube.
+
+### 7. health-probe
+
+A Flask application that calculates pi to produce CPU load, and that can be broken on purpose: it
+warms up slowly, hangs, crashes or reports itself as busy. Without probes, Kubernetes sends
+requests to pods that are still starting and keeps hanging pods forever. A readiness probe takes
+busy pods out of the Service, a liveness probe restarts hanging ones, and a startup probe gives a
+slow start the time it needs. Podman's own health checks are shown for comparison.
+
 ## Cleaning up
 
 ```bash
@@ -103,7 +122,7 @@ podman system prune          # remove all stopped containers and unused images
 
 ## Appendix: Minikube on Podman in WSL
 
-Steps 3 to 5 have Kubernetes parts. If you don't have a cluster, you can run
+Steps 3 to 7 have Kubernetes parts. If you don't have a cluster, you can run
 [Minikube](https://minikube.sigs.k8s.io/) inside WSL with rootless Podman as its driver. Minikube then
 runs the whole single-node cluster in one Podman container. You need no Docker and no VM.
 

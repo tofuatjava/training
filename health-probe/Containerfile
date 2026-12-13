@@ -1,0 +1,25 @@
+FROM registry.access.redhat.com/hi/python:latest
+
+LABEL MAINTAINER=thomas.fuerer@fh-hagenberg.at
+
+# The image has no shell, so RUN must use the exec form ["program", "arg", ...].
+# pip writes to /usr/local, which only root may change: install as root,
+# then switch back to the unprivileged user the image normally runs as.
+USER root
+COPY requirements.txt /app/
+RUN ["python3", "-m", "pip", "install", "--no-cache-dir", "-r", "/app/requirements.txt"]
+USER 65532
+
+ENV PORT=8080 \
+    STARTUP_DELAY=10 \
+    MAX_BUSY=2 \
+    HEARTBEAT_TIMEOUT=5 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY picalc.py .
+
+EXPOSE 8080
+
+CMD ["picalc.py"]
+ENTRYPOINT ["python3"]
