@@ -1,0 +1,5 @@
+# Installed and built inside the image, never copied from the host.
+showcase/node_modules
+showcase/dist
+showcase-overview.png
+README.md

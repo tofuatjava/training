@@ -98,4 +98,4 @@ podman rmi hello-world     # remove the image
 2. Build the image with a version tag: `podman build -t hello-world:v2 .` and compare with `podman images`.
 3. Add a second `LABEL` and check it with `podman inspect`.
 
-Next: [2. webserver](../webserver/README.md)
+Previous: [0. kubernetes-under-the-hood](../kubernetes-under-the-hood/README.md) · Next: [2. webserver](../webserver/README.md)

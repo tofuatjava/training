@@ -1,22 +1,26 @@
 # Container Training
 
-This folder holds five small projects that introduce you to containers step by step.
-Each one builds on the one before it, so work through them in order:
+This folder holds six small projects that introduce you to containers and Kubernetes step by step.
+Step 0 shows how Kubernetes works inside; steps 1 to 5 build on each other, so work through them
+in order:
 
 | # | Project | What you learn |
 |---|---------|----------------|
+| 0 | [kubernetes-under-the-hood](kubernetes-under-the-hood/README.md) | How the components of a Kubernetes cluster work together: scaling, self-healing and node failures in a simulated cluster with 3 masters and 3 workers |
 | 1 | [hello-world](hello-world/README.md) | The smallest possible image: a base image, a label and a single command |
 | 2 | [webserver](webserver/README.md) | Installing software in an image, copying files into it and publishing a port |
 | 3 | [python-server](python-server/README.md) | Packaging your own application, and a first look at running it on Kubernetes |
 | 4 | [python-server-env](python-server-env/README.md) | Configuring a container from outside with environment variables and ConfigMaps |
 | 5 | [python-server-storage](python-server-storage/README.md) | Keeping data beyond a container's life with volumes and PersistentVolumeClaims |
 
-All examples use [Podman](https://podman.io/), a daemonless container engine that works with the
+Step 0 runs in the browser; you start it in a container with Podman, or with
+[Node.js](https://nodejs.org/) 20 or newer. All other examples use [Podman](https://podman.io/), a daemonless container engine that works with the
 same image format as Docker. Podman reads both `Dockerfile` and `Containerfile`; they are the same
 format under two names.
 
 ## Prerequisites
 
+- For step 0 without a container: Node.js 20 or newer
 - Podman installed ([installation guide](https://podman.io/docs/installation))
 - Network access to `registry.access.redhat.com`, where the base images come from
 
@@ -47,6 +51,14 @@ podman ps -a                        # 3. look at your containers
 ```
 
 ## Projects
+
+### 0. kubernetes-under-the-hood
+
+A Kubernetes cluster with 3 master nodes and 3 worker nodes that runs completely in the browser,
+built on the simulator [Webernetes](https://github.com/ngrok/webernetes). A small shop with a
+frontend, a backend and a database runs on the workers. A guided lesson scales the tiers, deletes
+pods, breaks containers, powers off a worker and rolls out an update, while the diagram shows
+which component (API server, etcd, scheduler, controllers, kubelet, kube-proxy) does the work.
 
 ### 1. hello-world
 
