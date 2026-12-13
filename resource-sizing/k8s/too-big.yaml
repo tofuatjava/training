@@ -1,0 +1,30 @@
+# Requests more CPU than any node has. It is created outside the quota's
+# namespace, so only the scheduler can stop it: the pod stays Pending.
+#   kubectl describe pod -n default -l app=too-big   → FailedScheduling ... Insufficient cpu
+# Look at "Allocatable" in kubectl describe node and change the number so that
+# it is just above what is still free.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: too-big
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: too-big
+  template:
+    metadata:
+      labels:
+        app: too-big
+    spec:
+      # sleep/sh/python as PID 1 ignore SIGTERM: do not wait 30 s for them.
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: too-big
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command: ["sleep", "infinity"]
+        resources:
+          requests:
+            cpu: "64"
+            memory: 128Mi

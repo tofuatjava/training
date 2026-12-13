@@ -1,0 +1,16 @@
+# Defaults for containers that state nothing, so they pass the quota.
+# defaultRequest → resources.requests, default → resources.limits.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: sizing
+spec:
+  limits:
+  - type: Container
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    default:
+      cpu: 500m
+      memory: 512Mi

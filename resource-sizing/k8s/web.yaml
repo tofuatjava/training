@@ -1,0 +1,30 @@
+# A well-sized service. Scale it up until the quota says no:
+#   kubectl scale -n sizing deployment web --replicas=6
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: sizing
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      # sleep/sh/python as PID 1 ignore SIGTERM: do not wait 30 s for them.
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: web
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command: ["sleep", "infinity"]
+        resources:
+          requests:
+            cpu: 200m
+            memory: 128Mi
+          limits:
+            cpu: 400m
+            memory: 256Mi

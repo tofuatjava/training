@@ -1,0 +1,15 @@
+# The team's budget: the sum of all pods in the namespace may not exceed these
+# numbers. Once a quota for cpu or memory exists, every new pod must state
+# requests and limits (or get them from a LimitRange), otherwise it is rejected.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: sizing
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    pods: "10"

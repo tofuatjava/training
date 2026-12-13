@@ -1,0 +1,41 @@
+# Allocates 20 MiB per second and never frees it. With the memory limit of
+# 256Mi the kernel kills it after about 12 seconds:
+#   kubectl get pods -n sizing -w                    → OOMKilled, CrashLoopBackOff
+#   kubectl describe pod -n sizing -l app=memory-leak → Last State: Terminated, Reason: OOMKilled, Exit Code: 137
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memory-leak
+  namespace: sizing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: memory-leak
+  template:
+    metadata:
+      labels:
+        app: memory-leak
+    spec:
+      # sleep/sh/python as PID 1 ignore SIGTERM: do not wait 30 s for them.
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: memory-leak
+        image: registry.access.redhat.com/ubi9/python-312:latest
+        command:
+        - python3
+        - -c
+        - |
+          import time
+          leak = []
+          while True:
+              leak.append(bytearray(20 * 1024 * 1024))
+              print(f"{len(leak) * 20} MiB", flush=True)
+              time.sleep(1)
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi

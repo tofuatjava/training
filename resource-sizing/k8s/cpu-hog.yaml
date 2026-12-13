@@ -1,0 +1,30 @@
+# The noisy neighbour: requests a little CPU, burns two full cores and has no
+# CPU limit. It runs in "default" on purpose: in "sizing" the LimitRange would
+# give it a default limit of 500m. Watch it, then add a limit:
+#   kubectl top pods -n default
+#   kubectl set resources -n default deployment cpu-hog --limits=cpu=500m,memory=64Mi
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cpu-hog
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cpu-hog
+  template:
+    metadata:
+      labels:
+        app: cpu-hog
+    spec:
+      # sleep/sh/python as PID 1 ignore SIGTERM: do not wait 30 s for them.
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: cpu-hog
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command: ["sh", "-c", "for i in 1 2; do (while :; do :; done) & done; wait"]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 32Mi

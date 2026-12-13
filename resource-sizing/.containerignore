@@ -1,0 +1,6 @@
+# Installed and built inside the image, never copied from the host.
+showcase/node_modules
+showcase/dist
+k8s
+README.md
+*.png

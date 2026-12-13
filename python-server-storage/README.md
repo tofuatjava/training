@@ -494,4 +494,4 @@ kubectl delete namespace demo
    (`kubectl patch pv <name> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'`).
    What is the PV's status afterwards?
 
-Previous: [4. python-server-env](../python-server-env/README.md)
+Previous: [4. python-server-env](../python-server-env/README.md) · Next: [6. resource-sizing](../resource-sizing/README.md)

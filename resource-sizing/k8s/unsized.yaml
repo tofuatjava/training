@@ -1,0 +1,24 @@
+# A Deployment without resources. With the quota but without the LimitRange,
+# the ReplicaSet cannot create its pods:
+#   kubectl describe -n sizing replicaset -l app=unsized   → FailedCreate ... must specify ...
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unsized
+  namespace: sizing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: unsized
+  template:
+    metadata:
+      labels:
+        app: unsized
+    spec:
+      # sleep/sh/python as PID 1 ignore SIGTERM: do not wait 30 s for them.
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: unsized
+        image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+        command: ["sleep", "infinity"]

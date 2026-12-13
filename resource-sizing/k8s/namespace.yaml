@@ -1,0 +1,5 @@
+# The namespace for the exercises. The quota and the LimitRange only apply here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sizing
