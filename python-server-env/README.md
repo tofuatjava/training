@@ -370,4 +370,4 @@ ConfigMap, a Containerfile or an env file in Git. Anyone who can run `podman ins
 4. Add a fourth Kustomize overlay `prod` that combines the env file with one extra literal
    (`literals:` and `envs:` in the same generator), and sets `replicas: 3`.
 
-Previous: [3. python-server](../python-server/README.md)
+Previous: [3. python-server](../python-server/README.md) · Next: [5. python-server-storage](../python-server-storage/README.md)

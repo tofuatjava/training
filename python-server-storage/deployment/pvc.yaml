@@ -1,0 +1,14 @@
+# A request for storage. The cluster's default StorageClass creates a
+# matching PersistentVolume (PV) for it automatically (dynamic provisioning).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: upload-data
+spec:
+  accessModes:
+  - ReadWriteOnce        # one node can mount it read-write at a time
+  resources:
+    requests:
+      storage: 1Gi
+  # storageClassName: standard   # leave out to use the cluster's default class
+                                 # (minikube: standard, k3s: local-path)

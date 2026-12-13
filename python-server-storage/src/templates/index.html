@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload server</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<h1>Upload server</h1>
+<p class="muted">Upload a file, then restart or delete the container and check whether it is still here.</p>
+
+<div class="storage $storage_class"><strong>$storage_title</strong><br>$storage_text</div>
+
+<dl>
+  <dt>Host / pod</dt><dd>$hostname</dd>
+  <dt>Started</dt><dd>$started</dd>
+  <dt>Upload directory</dt><dd>$upload_dir</dd>
+  <dt>Free space</dt><dd>$free of $total</dd>
+</dl>
+
+<h2>Upload</h2>
+<form method="post" action="/upload" enctype="multipart/form-data">
+  <input type="file" name="file" required>
+  <button type="submit">Upload</button>
+  <span class="muted">max. $max_upload_mb MB</span>
+</form>
+
+<h2>Files ($file_count)</h2>
+$file_list
+
+<h2>Restart</h2>
+<form method="post" action="/crash" class="inline">
+  <button type="submit">Stop this server process</button>
+</form>
+<span class="muted">The process exits with code 1. Kubernetes (or <code>podman run --restart=always</code>) starts a new container.</span>
+</body>
+</html>

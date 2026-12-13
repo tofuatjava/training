@@ -1,0 +1,47 @@
+# Stage 2: the same Deployment, with the PersistentVolumeClaim "upload-data"
+# mounted at /data. Uploaded files now outlive the container and the pod.
+# Compare with: diff deployment-ephemeral.yaml deployment-persistent.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upload-server
+spec:
+  replicas: 1
+  # A ReadWriteOnce volume can only be used on one node. Stop the old pod
+  # before starting the new one, so an update never needs it twice.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: upload-server
+  template:
+    metadata:
+      labels:
+        app: upload-server
+    spec:
+      securityContext:
+        # The container runs as user 65532. Kubernetes makes the volume
+        # writable for this group, for volume types that support it.
+        fsGroup: 65532
+      containers:
+      - name: upload-server
+        image: quay.io/fhhagenberg/training/python-server-storage
+        env:
+        - name: UPLOAD_DIR
+          value: /data
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+          requests:
+            memory: "32Mi"
+            cpu: "25m"
+        ports:
+        - containerPort: 8000
+        volumeMounts:            # 2. where the volume appears in the container
+        - name: uploads
+          mountPath: /data
+      volumes:                   # 1. which volumes the pod uses
+      - name: uploads
+        persistentVolumeClaim:
+          claimName: upload-data

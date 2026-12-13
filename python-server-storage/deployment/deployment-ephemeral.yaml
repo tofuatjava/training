@@ -1,0 +1,31 @@
+# Stage 1: no volume. Uploaded files are written into the container's own
+# writable layer and are lost whenever the container is replaced.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upload-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: upload-server
+  template:
+    metadata:
+      labels:
+        app: upload-server
+    spec:
+      containers:
+      - name: upload-server
+        image: quay.io/fhhagenberg/training/python-server-storage
+        env:
+        - name: UPLOAD_DIR
+          value: /data
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+          requests:
+            memory: "32Mi"
+            cpu: "25m"
+        ports:
+        - containerPort: 8000

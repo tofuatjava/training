@@ -1,6 +1,6 @@
 # Container Training
 
-This folder holds four small projects that introduce you to containers step by step.
+This folder holds five small projects that introduce you to containers step by step.
 Each one builds on the one before it, so work through them in order:
 
 | # | Project | What you learn |
@@ -9,6 +9,7 @@ Each one builds on the one before it, so work through them in order:
 | 2 | [webserver](webserver/README.md) | Installing software in an image, copying files into it and publishing a port |
 | 3 | [python-server](python-server/README.md) | Packaging your own application, and a first look at running it on Kubernetes |
 | 4 | [python-server-env](python-server-env/README.md) | Configuring a container from outside with environment variables and ConfigMaps |
+| 5 | [python-server-storage](python-server-storage/README.md) | Keeping data beyond a container's life with volumes and PersistentVolumeClaims |
 
 All examples use [Podman](https://podman.io/), a daemonless container engine that works with the
 same image format as Docker. Podman reads both `Dockerfile` and `Containerfile`; they are the same
@@ -72,6 +73,12 @@ The same server, now configured through environment variables (`GREETING`, `APP_
 You set defaults with `ENV` in the Containerfile, override them with `podman run -e` and
 `--env-file`, and on Kubernetes pass them in from a ConfigMap. One image, many configurations.
 
+### 5. python-server-storage
+
+A web page for uploading files, which the server stores in `/data`. Without a volume, the uploads
+are lost whenever the container is replaced. With a Podman volume, or on Kubernetes with a
+PersistentVolumeClaim mounted at `/data`, they survive restarts, deleted pods and updates.
+
 ## Cleaning up
 
 ```bash
@@ -84,7 +91,7 @@ podman system prune          # remove all stopped containers and unused images
 
 ## Appendix: Minikube on Podman in WSL
 
-Steps 3 and 4 have optional Kubernetes parts. If you don't have a cluster, you can run
+Steps 3 to 5 have Kubernetes parts. If you don't have a cluster, you can run
 [Minikube](https://minikube.sigs.k8s.io/) inside WSL with rootless Podman as its driver. Minikube then
 runs the whole single-node cluster in one Podman container. You need no Docker and no VM.
 

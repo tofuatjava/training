@@ -1,0 +1,30 @@
+# Stage 1: the runtime image has no shell, so prepare the upload directory
+# in an image that has one. Nothing else from this stage ends up in the image.
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest AS prepare
+RUN mkdir -p /prepare/data && chmod 775 /prepare/data
+
+# Stage 2: the actual image
+FROM registry.access.redhat.com/hi/python:latest
+
+LABEL MAINTAINER=thomas.fuerer@fh-hagenberg.at
+
+# COPY copies the *contents* of a directory, so copy the parent to get the
+# data directory itself. --chown sets the owner (COPY uses root otherwise).
+COPY --from=prepare --chown=65532:0 /prepare/ /
+
+ENV UPLOAD_DIR=/data \
+    PORT=8000 \
+    MAX_UPLOAD_MB=10
+
+# The application: Python modules, HTML templates and the stylesheet.
+# Owned by root and read-only for the user that runs it.
+WORKDIR /app
+COPY src/ .
+
+# No VOLUME /data here on purpose: Podman would then attach an anonymous
+# volume to every container, and the first demo (no storage) would not work.
+
+EXPOSE 8000
+
+CMD ["server.py"]
+ENTRYPOINT ["python3"]
