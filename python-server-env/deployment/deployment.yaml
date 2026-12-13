@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-python-env
+spec:
+  selector:
+    matchLabels:
+      app: hello-python-env
+  template:
+    metadata:
+      labels:
+        app: hello-python-env
+    spec:
+      containers:
+      - name: hello-python-env
+        image: quay.io/fhhagenberg/training/python-server-env
+        # Option 1: every key of the ConfigMap becomes an environment variable
+        envFrom:
+        - configMapRef:
+            name: hello-python-env
+        # Option 2: set single variables directly (these win over envFrom)
+        env:
+        - name: PORT
+          value: "8000"
+        resources:
+          limits:
+            memory: "50Mi"
+            cpu: "50m"
+          requests:
+            memory: "25Mi"
+            cpu: "25m"
+        ports:
+        - containerPort: 8000

@@ -131,7 +131,8 @@ If you push to your own repository, update the `image:` field in `deployment.yam
 ## Bonus: run on Kubernetes
 
 You need access to a Kubernetes cluster (for example k3s, which ships with the Traefik ingress
-controller used in `ingress.yaml`) and `kubectl`.
+controller used in `ingress.yaml`) and `kubectl`. To run a local cluster in WSL, see
+[Appendix: Minikube on Podman in WSL](../README.md#appendix-minikube-on-podman-in-wsl).
 
 The Ingress is in the namespace `demo`. The Deployment and Service have no namespace set,
 so apply them to `demo` as well:
@@ -184,4 +185,4 @@ kubectl delete namespace demo
 2. Make the server return the container's hostname (`socket.gethostname()`). Run two containers and compare.
 3. Scale the Kubernetes Deployment to three replicas (`kubectl scale -n demo deployment/hello-python --replicas=3`).
 
-Previous: [2. webserver](../webserver/README.md)
+Previous: [2. webserver](../webserver/README.md) · Next: [4. python-server-env](../python-server-env/README.md)

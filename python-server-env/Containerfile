@@ -1,0 +1,15 @@
+FROM registry.access.redhat.com/hi/python:latest
+
+LABEL MAINTAINER=thomas.fuerer@fh-hagenberg.at
+
+# Default configuration. Override at run time with `podman run -e NAME=value`.
+ENV GREETING="Hello world" \
+    APP_ENV="development" \
+    PORT=8000
+
+ADD server.py .
+
+EXPOSE 8000
+
+CMD ["server.py"]
+ENTRYPOINT ["python3"]

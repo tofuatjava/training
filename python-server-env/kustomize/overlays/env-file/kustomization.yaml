@@ -1,0 +1,32 @@
+# Like: podman run --env-file demo.env python-server-env
+# Every NAME=value line of demo.env becomes a key in a generated ConfigMap.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-env-file
+
+resources:
+- ../../base
+
+configMapGenerator:
+- name: hello-python-env
+  envs:
+  - demo.env
+
+patches:
+- target:
+    kind: Deployment
+    name: hello-python-env
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/envFrom
+      value:
+      - configMapRef:
+          name: hello-python-env
+- target:
+    kind: Ingress
+    name: hello-python-env
+  patch: |-
+    - op: replace
+      path: /spec/rules/0/host
+      value: hello-python-env-env-file.root.local

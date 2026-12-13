@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-python-env
+data:
+  GREETING: "Hello from a Kubernetes ConfigMap"
+  APP_ENV: "production"

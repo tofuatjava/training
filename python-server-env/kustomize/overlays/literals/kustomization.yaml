@@ -1,0 +1,34 @@
+# Like: podman run -e GREETING="Hallo Hagenberg" -e APP_ENV=production python-server-env
+# Each literal becomes a key in a generated ConfigMap, which the Deployment
+# loads as environment variables (envFrom).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: demo-literals
+
+resources:
+- ../../base
+
+configMapGenerator:
+- name: hello-python-env
+  literals:
+  - GREETING=Hallo Hagenberg
+  - APP_ENV=production
+
+patches:
+- target:
+    kind: Deployment
+    name: hello-python-env
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/envFrom
+      value:
+      - configMapRef:
+          name: hello-python-env
+- target:
+    kind: Ingress
+    name: hello-python-env
+  patch: |-
+    - op: replace
+      path: /spec/rules/0/host
+      value: hello-python-env-literals.root.local

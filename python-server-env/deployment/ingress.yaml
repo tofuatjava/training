@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-python-env
+spec:
+  #ingressClassName: traefik
+  ingressClassName: nginx
+  rules:
+  - host: hello-python-env.root.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: hello-python-env
+            port:
+              name: http
+        path: /
+        pathType: ImplementationSpecific
